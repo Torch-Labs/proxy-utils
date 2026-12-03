@@ -1,5 +1,6 @@
 import { ProxyFormat, ProxyGenerationTypesConstant } from '../@types';
 import { generateProxies, generateProxyForType } from '../generation_utils';
+import { generateIPRoyalRotatingProxies, generateIPRoyalStickyProxies } from '../plans/iproyal';
 import { generatePacketstreamRotatingProxies, generatePacketstreamStickyProxies } from '../plans/packetstream';
 
 const expectStickyProxy = (proxy: string, expected: string[]) => {
@@ -127,6 +128,61 @@ describe('Proxy Generation Utils', () => {
       });
 
       expect(result).toEqual(expected);
+    });
+
+    describe('region targeting', () => {
+      const iproyalFns = {
+        rotatingGenerationFn: generateIPRoyalRotatingProxies,
+        stickyGenerationFn: generateIPRoyalStickyProxies,
+      };
+      const regionInput = {
+        host: 'testhost',
+        username: 'testuname',
+        password: 'testpw',
+        domain: 'test',
+        port: 12321,
+        proxyFormat: ProxyFormat.DEFAULT,
+      };
+
+      it('should generate the full amount for a region with no countries', () => {
+        const result = generateProxies(
+          { ...regionInput, countryList: [], region: 'europe' },
+          3,
+          ProxyGenerationTypesConstant.ROTATING,
+          iproyalFns,
+        );
+
+        expect(result).toEqual([
+          'testhost.test:12321:testuname:testpw-region-europe',
+          'testhost.test:12321:testuname:testpw-region-europe',
+          'testhost.test:12321:testuname:testpw-region-europe',
+        ]);
+      });
+
+      it('should generate sticky region proxies with no countries', () => {
+        const result = generateProxies(
+          { ...regionInput, countryList: [], region: 'asiapacific' },
+          2,
+          ProxyGenerationTypesConstant.STICKY,
+          iproyalFns,
+        );
+
+        expect(result).toHaveLength(2);
+        result.forEach((proxy) => {
+          expect(proxy).toMatch(/^testhost\.test:12321:testuname:testpw-region-asiapacific_session-.{8}_lifetime-1h$/);
+        });
+      });
+
+      it('should still return no proxies when there are no countries and no region', () => {
+        const result = generateProxies(
+          { ...regionInput, countryList: [] },
+          3,
+          ProxyGenerationTypesConstant.ROTATING,
+          iproyalFns,
+        );
+
+        expect(result).toEqual([]);
+      });
     });
   });
 });
