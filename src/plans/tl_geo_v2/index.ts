@@ -34,7 +34,8 @@ export const generateTlGeoV2StickyProxies = (input: ProxyConfig) => {
     authType,
     filter,
     poolMode,
-    streaming,
+    asn,
+    deviceType,
   } = input;
 
   const proxyPort = port ?? DEFAULT_TL_GEO_V2_PORT;
@@ -95,6 +96,14 @@ export const generateTlGeoV2StickyProxies = (input: ProxyConfig) => {
     proxyString += `-lifetime-60`;
   }
 
+  if (asn) {
+    proxyString += `-asn-${asn}`;
+  }
+
+  if (deviceType) {
+    proxyString += `-os-${deviceType}`;
+  }
+
   const part1 = `${formattedHostAndConfig.host}.${domain}`;
   const part2 = `${formattedHostAndConfig.port}`;
   const part3 = `${username}`;
@@ -127,6 +136,8 @@ export const generateTlGeoV2RotatingProxies = (input: ProxyConfig) => {
     authType,
     filter,
     poolMode,
+    asn,
+    deviceType,
   } = input;
 
   const proxyPort = port ?? DEFAULT_TL_GEO_V2_PORT;
@@ -178,6 +189,14 @@ export const generateTlGeoV2RotatingProxies = (input: ProxyConfig) => {
 
   if (poolMode) {
     proxyString += `-poolmode-fast`;
+  }
+
+  if (asn) {
+    proxyString += `-asn-${asn}`;
+  }
+
+  if (deviceType) {
+    proxyString += `-os-${deviceType}`;
   }
 
   const part1 = `${formattedHostAndConfig.host}.${domain}`;

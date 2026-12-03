@@ -17,6 +17,7 @@ export type DefualtProxyConfig = {
   state?: string;
   city?: string;
   asn?: string;
+  region?: string;
   filter?: string;
   poolMode?: string;
   deviceType?: string;

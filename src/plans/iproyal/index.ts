@@ -37,6 +37,7 @@ export const generateIPRoyalStickyProxies = (input: ProxyConfig) => {
     staticIps,
     pawn,
     asn,
+    region,
   } = input;
 
   const proxyPort = port ?? DEFAULT_IPROYAL_PORT;
@@ -106,6 +107,10 @@ export const generateIPRoyalStickyProxies = (input: ProxyConfig) => {
     proxyString += `_isp-${asn}`;
   }
 
+  if (region) {
+    proxyString += `_region-${region}`;
+  }
+
   const part1 = `${formattedHostAndConfig.host}.${domain}`;
   const part2 = `${formattedHostAndConfig.port}`;
   const part3 = `${username}`;
@@ -141,6 +146,7 @@ export const generateIPRoyalRotatingProxies = (input: ProxyConfig) => {
     staticIps,
     pawn,
     asn,
+    region,
   } = input;
   const proxyPort = port ?? DEFAULT_IPROYAL_PORT;
   const proxyEuPort = euPort ?? DEFAULT_IPROYAL_EU_PORT;
@@ -199,6 +205,10 @@ export const generateIPRoyalRotatingProxies = (input: ProxyConfig) => {
 
   if (asn) {
     proxyString += `_isp-${asn}`;
+  }
+
+  if (region) {
+    proxyString += `_region-${region}`;
   }
 
   const part1 = `${formattedHostAndConfig.host}.${domain}`;
