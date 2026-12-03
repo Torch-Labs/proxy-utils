@@ -9,6 +9,27 @@ const DEFAULT_IPROYAL_SOCKS_PORT = 12324;
 const DEFAULT_IPROYAL_EU_SOCKS_PORT = 12326;
 const DEFAULT_IPROYAL_ASIA_SOCKS_PORT = 12325;
 
+// IPRoyal region targeting (e.g. region-europe) replaces country/city/state targeting entirely.
+const buildLocationString = (input: { country: string; city?: string; state?: string; region?: string }) => {
+  const { country, city, state, region } = input;
+
+  if (region) {
+    return `region-${region.toLowerCase()}`;
+  }
+
+  const countryString = `country-${country.toLowerCase()}`;
+
+  if (state) {
+    return `${countryString}_state-${state}`;
+  }
+
+  if (city) {
+    return `${countryString}_city-${city}`;
+  }
+
+  return countryString;
+};
+
 export const generateIPRoyalStickyProxies = (input: ProxyConfig) => {
   const {
     host,
@@ -65,19 +86,11 @@ export const generateIPRoyalStickyProxies = (input: ProxyConfig) => {
     socksPort: proxySocksPort,
     socksEuPort: proxyEuSocksPort,
     socksAsiaPort: proxyAsiaSocksPort,
-    country: country.toLowerCase(),
+    country: region ? '' : country.toLowerCase(),
     authType,
   });
 
-  let proxyString = `country-${country.toLowerCase()}_session-${randomString(8)}`;
-
-  if (city) {
-    proxyString = `country-${country.toLowerCase()}_city-${city}_session-${randomString(8)}`;
-  }
-
-  if (state) {
-    proxyString = `country-${country.toLowerCase()}_state-${state}_session-${randomString(8)}`;
-  }
+  let proxyString = `${buildLocationString({ country, city, state, region })}_session-${randomString(8)}`;
 
   if (sessionDuration) {
     if (sessionDuration >= 60) {
@@ -105,10 +118,6 @@ export const generateIPRoyalStickyProxies = (input: ProxyConfig) => {
 
   if (asn) {
     proxyString += `_isp-${asn}`;
-  }
-
-  if (region) {
-    proxyString += `_region-${region}`;
   }
 
   const part1 = `${formattedHostAndConfig.host}.${domain}`;
@@ -173,19 +182,11 @@ export const generateIPRoyalRotatingProxies = (input: ProxyConfig) => {
     socksPort: proxySocksPort,
     socksEuPort: proxyEuSocksPort,
     socksAsiaPort: proxyAsiaSocksPort,
-    country: country.toLowerCase(),
+    country: region ? '' : country.toLowerCase(),
     authType,
   });
 
-  let proxyString = `country-${country.toLowerCase()}`;
-
-  if (city) {
-    proxyString = `country-${country.toLowerCase()}_city-${city}`;
-  }
-
-  if (state) {
-    proxyString = `country-${country.toLowerCase()}_state-${state}`;
-  }
+  let proxyString = buildLocationString({ country, city, state, region });
 
   if (streaming) {
     proxyString += `_streaming-1`;
@@ -205,10 +206,6 @@ export const generateIPRoyalRotatingProxies = (input: ProxyConfig) => {
 
   if (asn) {
     proxyString += `_isp-${asn}`;
-  }
-
-  if (region) {
-    proxyString += `_region-${region}`;
   }
 
   const part1 = `${formattedHostAndConfig.host}.${domain}`;

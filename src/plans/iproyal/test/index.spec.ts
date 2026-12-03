@@ -63,6 +63,45 @@ describe('Generate Iproyal Proxies', () => {
 
       expectStickyProxy(proxy, ['socksiproyaleu.test', '12326', 'testuname', 'testpw-country-gr_session']);
     });
+
+    it('should generate a sticky proxy with region and no country code', () => {
+      const proxy = generateIPRoyalStickyProxies({
+        ...commonConfig,
+        country: 'GR',
+        region: 'europe',
+        proxyFormat: ProxyFormat.DEFAULT,
+      });
+
+      expect(proxy).toMatch(/^testhost\.test:12321:testuname:testpw-region-europe_session-.{8}_lifetime-1h$/);
+      expect(proxy).not.toContain('country-');
+    });
+
+    it('should ignore city and state when region is set for a sticky proxy', () => {
+      const proxy = generateIPRoyalStickyProxies({
+        ...commonConfig,
+        country: 'US',
+        city: 'dallas',
+        state: 'texas',
+        region: 'europe',
+        sessionDuration: 30,
+        proxyFormat: ProxyFormat.DEFAULT,
+      });
+
+      expect(proxy).toMatch(/^testhost\.test:12321:testuname:testpw-region-europe_session-.{8}_lifetime-30m$/);
+    });
+
+    it('should generate a socks sticky proxy with region on the default socks host', () => {
+      const proxy = generateIPRoyalStickyProxies({
+        ...commonConfig,
+        country: 'GR',
+        region: 'europe',
+        proxyFormat: ProxyFormat.DEFAULT,
+        socksHost: 'socksiproyal',
+        authType: AuthType.SOCKS5,
+      });
+
+      expect(proxy).toMatch(/^socksiproyal\.test:12324:testuname:testpw-region-europe_session-.{8}_lifetime-1h$/);
+    });
   });
 
   describe('generateIproyalRotatingProxies()', () => {
@@ -137,6 +176,41 @@ describe('Generate Iproyal Proxies', () => {
       });
 
       expect(proxy).toEqual('socksiproyaleu.test:12326:testuname:testpw-country-gr');
+    });
+
+    it('should generate a rotating proxy with region and no country code', () => {
+      const proxy = generateIPRoyalRotatingProxies({
+        ...commonConfig,
+        country: 'GR',
+        region: 'europe',
+        proxyFormat: ProxyFormat.DEFAULT,
+      });
+
+      expect(proxy).toEqual('testhost.test:12321:testuname:testpw-region-europe');
+    });
+
+    it('should generate a rotating proxy with region in FORMAT_2 format', () => {
+      const proxy = generateIPRoyalRotatingProxies({
+        ...commonConfig,
+        country: 'US',
+        state: 'texas',
+        region: 'europe',
+        proxyFormat: ProxyFormat.FORMAT_2,
+      });
+
+      expect(proxy).toEqual('testuname:testpw-region-europe@testhost.test:12321');
+    });
+
+    it('should keep extra options after region for a rotating proxy', () => {
+      const proxy = generateIPRoyalRotatingProxies({
+        ...commonConfig,
+        country: 'US',
+        region: 'europe',
+        streaming: true,
+        proxyFormat: ProxyFormat.DEFAULT,
+      });
+
+      expect(proxy).toEqual('testhost.test:12321:testuname:testpw-region-europe_streaming-1');
     });
   });
 });
