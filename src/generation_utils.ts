@@ -28,12 +28,17 @@ export const generateProxies = (
     throw new Error('Invalid proxy generation type');
   }
 
-  if (!config.countryList || config.countryList.length === 0) {
+  // region targeting (e.g. iproyal region-europe) replaces country targeting, so a
+  // region alone is enough: generate against one empty country slot, which the
+  // plan generator ignores when a region is set
+  const countryList = config.countryList?.length ? config.countryList : config.region ? [''] : [];
+
+  if (countryList.length === 0) {
     return [];
   }
 
-  const remainder = amount % config.countryList.length;
-  const proxyAmount = Math.floor(amount / config.countryList.length);
+  const remainder = amount % countryList.length;
+  const proxyAmount = Math.floor(amount / countryList.length);
 
   const generatedProxyList = [];
   const commonConfig = {
@@ -69,12 +74,13 @@ export const generateProxies = (
     deviceType: config.deviceType,
     isUDP: config.isUDP,
     asn: config.asn,
+    region: config.region,
     filter: config.filter,
     poolMode: config.poolMode,
   };
 
   for (let i = 0; i < proxyAmount; i++) {
-    config.countryList.forEach((country) => {
+    countryList.forEach((country) => {
       const proxy = generateProxyForType(
         {
           country,
@@ -93,7 +99,7 @@ export const generateProxies = (
     for (let i = 0; i < remainder; i++) {
       const proxy = generateProxyForType(
         {
-          country: config.countryList[i],
+          country: countryList[i],
           ...commonConfig,
         },
         type,
