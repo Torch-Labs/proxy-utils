@@ -1,10 +1,12 @@
 import { ProxyConfig, ProxyGenerationTypesConstant } from '../../@types';
 import { formatProxyString, randomString } from '../../utils';
-import { formatPort } from './utils';
+import { formatHost, formatPort } from './utils';
 
 export const generateGeonodeStickyProxies = (input: ProxyConfig) => {
   const {
     host,
+    euHost,
+    asiaHost,
     password,
     country,
     domain,
@@ -20,6 +22,8 @@ export const generateGeonodeStickyProxies = (input: ProxyConfig) => {
     authType,
     isUDP,
     poolMode,
+    asn,
+    deviceType,
   } = input;
 
   const proxyPort = formatPort({
@@ -29,6 +33,13 @@ export const generateGeonodeStickyProxies = (input: ProxyConfig) => {
     socksStickyPort,
     socksRotatingPort,
     type: ProxyGenerationTypesConstant.STICKY,
+  });
+
+  const formattedHost = formatHost({
+    country: country.toLowerCase(),
+    host,
+    euHost,
+    asiaHost,
   });
 
   let proxyString = `country-${country.toLowerCase()}`;
@@ -51,13 +62,21 @@ export const generateGeonodeStickyProxies = (input: ProxyConfig) => {
     proxyString += `-poolmode-fast`;
   }
 
+  if (asn) {
+    proxyString += `-asn-${asn}`;
+  }
+
+  if (deviceType) {
+    proxyString += `-os-${deviceType}`;
+  }
+
   if (sessionDuration) {
     proxyString += `-lifetime-${sessionDuration}`;
   } else {
     proxyString += `-lifetime-60`;
   }
 
-  const part1 = `${host}.${domain}`;
+  const part1 = `${formattedHost}.${domain}`;
   const part2 = `${proxyPort}`;
   const part3 = `${username}-${proxyString}`;
   const part4 = `${password}`;
@@ -68,6 +87,8 @@ export const generateGeonodeStickyProxies = (input: ProxyConfig) => {
 export const generateGeonodeRotatingProxies = (input: ProxyConfig) => {
   const {
     host,
+    euHost,
+    asiaHost,
     password,
     country,
     domain,
@@ -81,6 +102,9 @@ export const generateGeonodeRotatingProxies = (input: ProxyConfig) => {
     socksStickyPort,
     socksRotatingPort,
     isUDP,
+    poolMode,
+    asn,
+    deviceType,
   } = input;
 
   const proxyPort = formatPort({
@@ -90,6 +114,13 @@ export const generateGeonodeRotatingProxies = (input: ProxyConfig) => {
     socksStickyPort,
     socksRotatingPort,
     type: ProxyGenerationTypesConstant.ROTATING,
+  });
+
+  const formattedHost = formatHost({
+    country: country.toLowerCase(),
+    host,
+    euHost,
+    asiaHost,
   });
 
   let proxyString = `country-${country.toLowerCase()}`;
@@ -106,7 +137,19 @@ export const generateGeonodeRotatingProxies = (input: ProxyConfig) => {
     proxyString += `-requireUdp-true`;
   }
 
-  const part1 = `${host}.${domain}`;
+  if (poolMode) {
+    proxyString += `-poolmode-fast`;
+  }
+
+  if (asn) {
+    proxyString += `-asn-${asn}`;
+  }
+
+  if (deviceType) {
+    proxyString += `-os-${deviceType}`;
+  }
+
+  const part1 = `${formattedHost}.${domain}`;
   const part2 = `${proxyPort}`;
   const part3 = `${username}-${proxyString}`;
   const part4 = `${password}`;
