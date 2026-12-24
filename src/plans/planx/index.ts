@@ -2,6 +2,26 @@ import { ProxyConfig } from '../../@types';
 import { formatProxyString, randomString } from '../../utils';
 import { formatHostAndPort } from './utils';
 
+const buildLocationString = (input: { country: string; city?: string; state?: string; region?: string }) => {
+  const { country, city, state, region } = input;
+
+  if (region) {
+    return `region-${region.toLowerCase()}`;
+  }
+
+  const countryString = `country-${country.toLowerCase()}`;
+
+  if (state) {
+    return `${countryString}_state-${state}`;
+  }
+
+  if (city) {
+    return `${countryString}_city-${city}`;
+  }
+
+  return countryString;
+};
+
 export const generatePlanXStickyProxies = (input: ProxyConfig) => {
   const {
     country,
@@ -16,20 +36,13 @@ export const generatePlanXStickyProxies = (input: ProxyConfig) => {
     staticIps,
     pawn,
     asn,
+    region,
     proxyFormat,
   } = input;
 
   const { host, port, domain } = formatHostAndPort({ countryCode: country, poolConfig: poolConfig ?? [] });
 
-  let proxyString = `country-${country.toLowerCase()}_session-${randomString(8)}`;
-
-  if (city) {
-    proxyString = `country-${country.toLowerCase()}_city-${city}_session-${randomString(8)}`;
-  }
-
-  if (state) {
-    proxyString = `country-${country.toLowerCase()}_state-${state}_session-${randomString(8)}`;
-  }
+  let proxyString = `${buildLocationString({ country, city, state, region })}_session-${randomString(8)}`;
 
   if (sessionDuration) {
     if (sessionDuration >= 60) {
@@ -81,20 +94,13 @@ export const generatePlanXRotatingProxies = (input: ProxyConfig) => {
     staticIps,
     pawn,
     asn,
+    region,
     proxyFormat,
   } = input;
 
   const { host, port, domain, isCustom } = formatHostAndPort({ countryCode: country, poolConfig: poolConfig ?? [] });
 
-  let proxyString = `country-${country.toLowerCase()}`;
-
-  if (city) {
-    proxyString = `country-${country.toLowerCase()}_city-${city}`;
-  }
-
-  if (state) {
-    proxyString = `country-${country.toLowerCase()}_state-${state}`;
-  }
+  let proxyString = buildLocationString({ country, city, state, region });
 
   if (streaming) {
     proxyString += `_streaming-1`;
