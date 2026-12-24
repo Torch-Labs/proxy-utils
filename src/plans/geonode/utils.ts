@@ -139,8 +139,8 @@ export const formatPort = (input: {
 export const formatHost = (input: { country: string; host: string; euHost?: string; asiaHost?: string }) => {
   const { country, host, euHost, asiaHost } = input;
 
-  const isEuCountry = geonodeCountryRegions.eu.some((item) => item.code === country);
-  const isAsiaCountry = geonodeCountryRegions.asia.some((item) => item.code === country);
+  const isEuCountry = geonodeCountryRegions.eu.some((item) => item.code.toLowerCase() === country);
+  const isAsiaCountry = geonodeCountryRegions.asia.some((item) => item.code.toLowerCase() === country);
 
   if (isEuCountry) {
     return euHost;
